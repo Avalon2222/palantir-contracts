@@ -126,6 +126,8 @@ def _kunci_negara(negara: pd.Series) -> pd.Series:
     """Nama negara pelaksanaan -> kode ISO-3 bila dikenal, selain itu nama huruf besar. Kosong = AS."""
     # Spasi ganda dirapikan, dan sel berisi spasi saja juga dianggap kosong (= AS), bukan negara "".
     nama = negara.fillna("").astype(str).str.split().str.join(" ").str.upper().replace("", "UNITED STATES")
+    # "U.S.", "U.S.A." dan "US" dari suntingan manual dulu jadi negara tersendiri di samping Amerika Serikat.
+    nama = nama.replace({"U.S.": "UNITED STATES", "U.S.A.": "UNITED STATES", "US": "UNITED STATES"})
     return nama.map(ISO3).fillna(nama)
 
 
