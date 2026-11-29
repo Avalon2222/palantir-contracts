@@ -80,7 +80,17 @@ def muat_kontrak_as() -> pd.DataFrame:
             df[kol] = _uang(df[kol])
     df["deskripsi"] = df["deskripsi"].fillna("")
     df["url"] = _url_award(df["id_usaspending"])
+    # Kontrak yang terkumpul dua kali (pengumpul data diulang) dulu tampil dobel di daftar kontrak
+    # terbesar; sama seperti kontrak Inggris, pakai versi terakhir.
+    df = _sekali_per_award(df)
     return tambah_sektor_as(df)
+
+
+def _sekali_per_award(df: pd.DataFrame) -> pd.DataFrame:
+    """Satu baris per id USAspending; baris tanpa id dibiarkan karena tidak bisa dibandingkan."""
+    ada_id = df["id_usaspending"].map(lambda v: isinstance(v, str) and v.strip() != "")
+    ganda = ada_id & df["id_usaspending"].duplicated(keep="last")
+    return df[~ganda].reset_index(drop=True)
 
 
 def muat_idv_as() -> pd.DataFrame:
@@ -94,7 +104,7 @@ def muat_idv_as() -> pd.DataFrame:
     df["multi_vendor"] = df["tipe_award"].fillna("").str.upper().str.startswith("MULTIPLE")
     df["deskripsi"] = df["deskripsi"].fillna("")
     df["url"] = _url_award(df["id_usaspending"])
-    return tambah_sektor_as(df)
+    return tambah_sektor_as(_sekali_per_award(df))
 
 
 def muat_kurs() -> pd.DataFrame:
