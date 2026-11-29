@@ -309,3 +309,20 @@ def test_uk_pengumuman_ganda_dipakai_sekali(tmp_path, monkeypatch):
     df = muat_data.muat_kontrak_uk()
     assert df["id"].tolist() == ["U2", "U1"]
     assert df["nilai_gbp"].sum() == 160.0
+
+
+def test_kontrak_as_ganda_dipakai_sekali(tmp_path, monkeypatch):
+    kolom = "award_id,penerima,nilai_usd,dibayar_usd,instansi,sub_instansi,mulai,selesai,deskripsi,id_usaspending\n"
+    (tmp_path / "as_kontrak.csv").write_text(
+        kolom
+        + "K1,PALANTIR USG INC,100,50,Department of Defense,Department of the Army,2024-01-01,2025-01-01,x,ID1\n"
+        + "K2,PALANTIR USG INC,40,0,Department of Defense,Department of the Army,2024-01-01,2025-01-01,y,ID2\n"
+        + "K1,PALANTIR USG INC,120,60,Department of Defense,Department of the Army,2024-01-01,2025-01-01,x,ID1\n"
+        + "K3,PALANTIR USG INC,5,0,Department of Defense,Department of the Army,2024-01-01,2025-01-01,z,\n"
+        + "K4,PALANTIR USG INC,6,0,Department of Defense,Department of the Army,2024-01-01,2025-01-01,w,\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(muat_data, "DATA", tmp_path)
+    df = muat_data.muat_kontrak_as()
+    assert df["award_id"].tolist() == ["K2", "K1", "K3", "K4"]
+    assert df["nilai_usd"].sum() == 171.0
