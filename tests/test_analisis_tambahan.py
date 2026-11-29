@@ -98,3 +98,10 @@ def test_per_negara_ejaan_singkat_amerika_ikut_dijumlahkan():
     assert hasil["USA"] == 6.0
     assert hasil["DEU"] == 1.0
     assert len(hasil) == 2
+
+
+def test_cari_lewati_kolom_yang_tidak_ada():
+    df = pd.DataFrame({"award_id": ["A1", "A2"], "deskripsi": ["Army Vantage", "Gotham ICE"]})
+    hasil = analisis.cari(df, "vantage", ["deskripsi", "deskripsi_psc"])
+    assert hasil["award_id"].tolist() == ["A1"]
+    assert analisis.cari(df, "vantage", ["kolom_hantu"]).empty
