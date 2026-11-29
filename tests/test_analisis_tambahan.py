@@ -86,3 +86,15 @@ def test_cari_spasi_ganda_tetap_ketemu():
     assert analisis.cari(df, "army vantage", ["deskripsi"])["instansi"].tolist() == ["Army"]
     assert analisis.cari(df, "maven   smart", ["deskripsi"])["instansi"].tolist() == ["DoD"]
     assert analisis.cari(df.iloc[0:0], "maven", ["deskripsi"]).empty
+
+
+def test_per_negara_ejaan_singkat_amerika_ikut_dijumlahkan():
+    trx = pd.DataFrame({
+        "negara_pelaksanaan": ["UNITED STATES", "U.S.", "U.S.A.", "US", " us ", "USA", "GERMANY"],
+        "nilai_usd": [1.0] * 7,
+        "award_id": list("abcdefg"),
+    })
+    hasil = analisis.per_negara(trx).set_index("iso3")["nilai_usd"]
+    assert hasil["USA"] == 6.0
+    assert hasil["DEU"] == 1.0
+    assert len(hasil) == 2
