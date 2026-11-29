@@ -208,6 +208,11 @@ def cari(df: pd.DataFrame, kata: str, kolom: list[str]) -> pd.DataFrame:
         return df
     if df.empty:
         return df
+    # Kolom yang tidak ada di tabel (mis. tabel Inggris tanpa kolom deskripsi_psc) dilewati; dulu
+    # satu nama kolom yang tidak cocok menggagalkan pencarian dengan KeyError.
+    kolom = [k for k in kolom if k in df.columns]
+    if not kolom:
+        return df.iloc[0:0]
     gabungan = df[kolom].fillna("").astype(str).agg(" ".join, axis=1).str.split().str.join(" ")
     return df[gabungan.str.contains(kata, case=False, regex=False)]
 
