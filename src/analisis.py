@@ -199,6 +199,23 @@ def kontrak_terbesar(kontrak: pd.DataFrame, n: int = 10) -> pd.DataFrame:
     return urut.head(max(n, 0)).reset_index(drop=True)
 
 
+KELAS_UKURAN = [(0, 1e6, "< $1 jt"), (1e6, 1e7, "$1–10 jt"), (1e7, 1e8, "$10–100 jt"), (1e8, float("inf"), "≥ $100 jt")]
+
+
+def sebaran_ukuran(kontrak: pd.DataFrame) -> pd.DataFrame:
+    """Jumlah kontrak dan total dana per kelas ukuran. Menunjukkan apakah dana datang dari sedikit kontrak raksasa
+    atau banyak kontrak kecil. Kontrak bernilai nol atau negatif (koreksi) tidak dihitung."""
+    nilai = pd.to_numeric(kontrak["nilai_usd"], errors="coerce")
+    baris = []
+    for bawah, atas, label in KELAS_UKURAN:
+        pilih = (nilai > 0) & (nilai >= bawah) & (nilai < atas)
+        baris.append({"kelas": label, "kontrak": int(pilih.sum()), "nilai_usd": float(nilai[pilih].sum())})
+    hasil = pd.DataFrame(baris)
+    total = hasil["nilai_usd"].sum()
+    hasil["persen_dana"] = hasil["nilai_usd"] / total * 100 if total > 0 else 0.0
+    return hasil
+
+
 def segera_berakhir(kontrak: pd.DataFrame, acuan: pd.Timestamp, hari: int = 365) -> pd.DataFrame:
     """Kontrak yang masa berlakunya habis dalam `hari` ke depan dari tanggal acuan, yang paling dekat di atas.
 

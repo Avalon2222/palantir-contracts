@@ -338,6 +338,18 @@ with tab_instansi:
                "sejak pandemi 2020, Air Force masuk besar mulai 2021, lalu Army, ICE, State Department, dan VA meledak "
                "setelah 2024. Dua tahun terakhir saja menyumbang lebih dari separuh seluruh dana.")
 
+    st.markdown("#### Sedikit kontrak raksasa atau banyak kontrak kecil?")
+    ukuran = analisis.sebaran_ukuran(kontrak)
+    fig = go.Figure()
+    fig.add_bar(x=ukuran["kelas"], y=ukuran["kontrak"], name="Jumlah kontrak", marker_color="#475569",
+                hovertemplate="%{x}<br>%{y} kontrak<extra></extra>")
+    fig.add_bar(x=ukuran["kelas"], y=ukuran["persen_dana"], name="% dana", marker_color=WARNA_UTAMA, yaxis="y2",
+                hovertemplate="%{x}<br>%{y:.1f}% dana<extra></extra>")
+    fig.update_layout(barmode="group", yaxis_title="Jumlah kontrak",
+                      yaxis2=dict(title="% dana", overlaying="y", side="right", showgrid=False, ticksuffix="%"),
+                      title="Kontrak per kelas ukuran: jumlah vs porsi dana")
+    st.plotly_chart(rapikan(fig, 400), width="stretch")
+
     st.markdown("#### Kontrak yang segera berakhir")
     hari = st.select_slider("Berakhir dalam", options=[90, 180, 365, 730], value=365,
                             format_func=lambda h: f"{h} hari")

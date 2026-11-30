@@ -116,3 +116,11 @@ def test_segera_berakhir_urut_dari_yang_paling_dekat():
     hasil = analisis.segera_berakhir(kontrak, pd.Timestamp("2026-01-01 14:30"), hari=180)
     assert hasil["award_id"].tolist() == ["B", "A"]   # C sudah lewat, D terlalu jauh
     assert hasil["sisa_hari"].tolist() == [14, 59]
+
+
+def test_sebaran_ukuran_kelas_dan_persen():
+    kontrak = pd.DataFrame({"nilai_usd": [5e5, 2e6, 3e6, 5e8, 0.0, -1e6]})
+    hasil = analisis.sebaran_ukuran(kontrak).set_index("kelas")
+    assert hasil["kontrak"].tolist() == [1, 2, 0, 1]      # nol dan negatif tidak dihitung
+    assert hasil.loc["$1–10 jt", "nilai_usd"] == 5e6
+    assert hasil["persen_dana"].sum() == pytest.approx(100)
