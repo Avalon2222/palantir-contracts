@@ -338,6 +338,23 @@ with tab_instansi:
                "sejak pandemi 2020, Air Force masuk besar mulai 2021, lalu Army, ICE, State Department, dan VA meledak "
                "setelah 2024. Dua tahun terakhir saja menyumbang lebih dari separuh seluruh dana.")
 
+    st.markdown("#### Kontrak yang segera berakhir")
+    hari = st.select_slider("Berakhir dalam", options=[90, 180, 365, 730], value=365,
+                            format_func=lambda h: f"{h} hari")
+    akan_habis = analisis.segera_berakhir(kontrak, pd.Timestamp.today(), hari)
+    if akan_habis.empty:
+        st.caption("Tidak ada kontrak yang berakhir dalam rentang ini.")
+    else:
+        st.caption(md(f"{len(akan_habis)} kontrak senilai {format_usd(akan_habis['nilai_usd'].sum())} habis masa "
+                      "berlakunya. Biasanya ini titik perpanjangan atau tender ulang."))
+        tampil = akan_habis[["award_id", "url", "nama_pendek", "nilai_usd", "selesai", "sisa_hari", "deskripsi"]].copy()
+        tampil["selesai"] = tampil["selesai"].dt.strftime("%Y-%m-%d")
+        st.dataframe(tampil, hide_index=True, width="stretch", column_config={
+            "award_id": "Kontrak", "nama_pendek": "Instansi", "selesai": "Berakhir", "sisa_hari": "Sisa hari",
+            "nilai_usd": st.column_config.NumberColumn("Diikat (USD)", format="dollar"),
+            "deskripsi": st.column_config.TextColumn("Deskripsi", width="large"),
+            "url": st.column_config.LinkColumn("USAspending", display_text="buka ↗")})
+
     belajar("Peta sektor dibuat dengan aturan, bukan model",
             "USAspending hanya punya nama instansi. `src/sektor.py` berisi daftar aturan regex yang dicek berurutan: "
             "Department of Defense → Militer, ICE/CBP/USCIS → Imigrasi, sisa DHS + DOJ → Keamanan dalam negeri & hukum, "

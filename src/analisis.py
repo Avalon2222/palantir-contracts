@@ -199,6 +199,19 @@ def kontrak_terbesar(kontrak: pd.DataFrame, n: int = 10) -> pd.DataFrame:
     return urut.head(max(n, 0)).reset_index(drop=True)
 
 
+def segera_berakhir(kontrak: pd.DataFrame, acuan: pd.Timestamp, hari: int = 365) -> pd.DataFrame:
+    """Kontrak yang masa berlakunya habis dalam `hari` ke depan dari tanggal acuan, yang paling dekat di atas.
+
+    Kontrak seperti ini biasanya sedang menuju perpanjangan atau tender ulang, jadi menarik dipantau.
+    """
+    selesai = pd.to_datetime(kontrak["selesai"], errors="coerce")
+    acuan = pd.Timestamp(acuan).normalize()
+    batas = acuan + pd.Timedelta(days=max(hari, 0))
+    hasil = kontrak[(selesai >= acuan) & (selesai <= batas)].copy()
+    hasil["sisa_hari"] = (pd.to_datetime(hasil["selesai"]) - acuan).dt.days
+    return hasil.sort_values(["sisa_hari", "nilai_usd"], ascending=[True, False], kind="mergesort").reset_index(drop=True)
+
+
 def cari(df: pd.DataFrame, kata: str, kolom: list[str]) -> pd.DataFrame:
     """Pencarian teks sederhana (tidak peka huruf besar) di beberapa kolom sekaligus."""
     # Spasi ganda (di kata kunci atau di deskripsi kontrak) dirapikan jadi satu, supaya "army  vantage"
