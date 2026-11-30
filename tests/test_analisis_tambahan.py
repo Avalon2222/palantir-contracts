@@ -105,3 +105,14 @@ def test_cari_lewati_kolom_yang_tidak_ada():
     hasil = analisis.cari(df, "vantage", ["deskripsi", "deskripsi_psc"])
     assert hasil["award_id"].tolist() == ["A1"]
     assert analisis.cari(df, "vantage", ["kolom_hantu"]).empty
+
+
+def test_segera_berakhir_urut_dari_yang_paling_dekat():
+    kontrak = pd.DataFrame({
+        "award_id": ["A", "B", "C", "D"],
+        "nilai_usd": [10.0, 20.0, 30.0, 40.0],
+        "selesai": pd.to_datetime(["2026-03-01", "2026-01-15", "2025-12-31", "2027-06-01"]),
+    })
+    hasil = analisis.segera_berakhir(kontrak, pd.Timestamp("2026-01-01 14:30"), hari=180)
+    assert hasil["award_id"].tolist() == ["B", "A"]   # C sudah lewat, D terlalu jauh
+    assert hasil["sisa_hari"].tolist() == [14, 59]
