@@ -361,6 +361,18 @@ with tab_instansi:
                       title="Kontrak per kelas ukuran: jumlah vs porsi dana")
     st.plotly_chart(rapikan(fig, 400), width="stretch")
 
+    durasi = analisis.durasi_per_sektor(kontrak)
+    if not durasi.empty:
+        fig = px.bar(durasi.iloc[::-1], x="median_tahun", y="sektor", orientation="h", color="sektor",
+                     color_discrete_map=WARNA_SEKTOR, text="median_tahun", custom_data=["kontrak", "terpanjang_tahun"],
+                     title="Median lama kontrak per sektor (tahun, dari mulai sampai selesai)")
+        fig.update_traces(texttemplate="%{text:.1f} th", textposition="outside", cliponaxis=False,
+                          hovertemplate="<b>%{y}</b><br>median %{x:.1f} tahun<br>%{customdata[0]} kontrak, "
+                                        "terpanjang %{customdata[1]:.1f} tahun<extra></extra>")
+        fig.update_layout(showlegend=False, yaxis_title=None, xaxis_title=None,
+                          xaxis_range=[0, durasi["median_tahun"].max() * 1.25 + 0.1])
+        st.plotly_chart(rapikan(fig, 340), width="stretch")
+
     st.markdown("#### Kontrak yang segera berakhir")
     hari = st.select_slider("Berakhir dalam", options=[90, 180, 365, 730], value=365,
                             format_func=lambda h: f"{h} hari")
