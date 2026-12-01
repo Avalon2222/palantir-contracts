@@ -152,3 +152,18 @@ def test_durasi_per_sektor_lewati_tanggal_rusak():
     assert militer["median_tahun"] == 3.0 and militer["terpanjang_tahun"] == 5.0
     assert d.set_index("sektor").loc["Imigrasi", "median_tahun"] == 1.5
     assert analisis.durasi_per_sektor(kontrak.iloc[0:0]).empty
+
+
+def test_bandingkan_instansi_isi_tahun_kosong_dan_tolak_nama_asing():
+    trx = pd.DataFrame({
+        "tahun": [2020, 2020, 2022, 2021],
+        "nilai_usd": [10.0, 5.0, 7.0, 3.0],
+        "nama_pendek": ["Army", "Army", "ICE", "VA"],
+    })
+    b = analisis.bandingkan_instansi(trx, ["ICE", "Army"])
+    assert b["nama_pendek"].tolist() == ["ICE"] * 3 + ["Army"] * 3
+    assert b["tahun"].tolist() == [2020, 2021, 2022] * 2
+    assert b["nilai_usd"].tolist() == [0.0, 0.0, 7.0, 15.0, 0.0, 0.0]
+    with pytest.raises(ValueError, match="FBI"):
+        analisis.bandingkan_instansi(trx, ["Army", "FBI"])
+    assert analisis.bandingkan_instansi(trx, []).empty
