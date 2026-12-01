@@ -137,3 +137,18 @@ def test_klien_baru_per_tahun_abaikan_koreksi_dan_isi_tahun_kosong():
     assert k["klien_baru"].tolist() == [1, 0, 1, 1]             # CDC baru dihitung saat ada dana positif (2023)
     assert k.loc[2, "nama"] == "ICE" and k.loc[1, "nama"] == ""
     assert analisis.klien_baru_per_tahun(trx.iloc[0:0]).empty
+
+
+def test_durasi_per_sektor_lewati_tanggal_rusak():
+    kontrak = pd.DataFrame({
+        "sektor": ["Militer", "Militer", "Militer", "Imigrasi", "Imigrasi"],
+        "mulai": ["2020-01-01", "2020-01-01", "2022-01-01", "2023-01-01", None],
+        "selesai": ["2021-01-01", "2025-01-01", "2021-01-01", "2024-07-02", "2025-01-01"],
+    })
+    d = analisis.durasi_per_sektor(kontrak)
+    assert d["sektor"].tolist() == ["Militer", "Imigrasi"]
+    militer = d.set_index("sektor").loc["Militer"]
+    assert militer["kontrak"] == 2                          # selesai sebelum mulai dilewati
+    assert militer["median_tahun"] == 3.0 and militer["terpanjang_tahun"] == 5.0
+    assert d.set_index("sektor").loc["Imigrasi", "median_tahun"] == 1.5
+    assert analisis.durasi_per_sektor(kontrak.iloc[0:0]).empty

@@ -295,3 +295,22 @@ def klien_baru_per_tahun(trx: pd.DataFrame) -> pd.DataFrame:
         daftar = sorted(pertama[pertama == t].index)
         baris.append({"tahun": t, "klien_baru": len(daftar), "nama": ", ".join(daftar)})
     return pd.DataFrame(baris, columns=kolom)
+
+
+def durasi_per_sektor(kontrak: pd.DataFrame) -> pd.DataFrame:
+    """Lama kontrak (tahun, dari mulai sampai selesai) per sektor: jumlah kontrak, median, dan yang terpanjang.
+
+    Kontrak tanpa tanggal mulai/selesai, atau yang selesainya sebelum mulai (data rusak), dilewati.
+    Diurutkan dari median terpanjang; seri menurut nama sektor.
+    """
+    kolom = ["sektor", "kontrak", "median_tahun", "terpanjang_tahun"]
+    mulai = pd.to_datetime(kontrak["mulai"], errors="coerce")
+    selesai = pd.to_datetime(kontrak["selesai"], errors="coerce")
+    tahun = (selesai - mulai).dt.days / 365.25
+    d = kontrak.assign(durasi=tahun)[tahun >= 0]
+    if d.empty:
+        return pd.DataFrame(columns=kolom)
+    g = d.groupby("sektor").agg(kontrak=("durasi", "size"), median_tahun=("durasi", "median"),
+                                terpanjang_tahun=("durasi", "max")).reset_index()
+    g[["median_tahun", "terpanjang_tahun"]] = g[["median_tahun", "terpanjang_tahun"]].round(1)
+    return g.sort_values(["median_tahun", "sektor"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
