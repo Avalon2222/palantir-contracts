@@ -124,3 +124,16 @@ def test_sebaran_ukuran_kelas_dan_persen():
     assert hasil["kontrak"].tolist() == [1, 2, 0, 1]      # nol dan negatif tidak dihitung
     assert hasil.loc["$1–10 jt", "nilai_usd"] == 5e6
     assert hasil["persen_dana"].sum() == pytest.approx(100)
+
+
+def test_klien_baru_per_tahun_abaikan_koreksi_dan_isi_tahun_kosong():
+    trx = pd.DataFrame({
+        "tahun": [2020, 2020, 2022, 2022, 2022, 2023],
+        "nilai_usd": [10.0, 5.0, 7.0, 3.0, -2.0, 4.0],
+        "nama_pendek": ["Army", "Army", "ICE", "Army", "CDC", "CDC"],
+    })
+    k = analisis.klien_baru_per_tahun(trx)
+    assert k["tahun"].tolist() == [2020, 2021, 2022, 2023]
+    assert k["klien_baru"].tolist() == [1, 0, 1, 1]             # CDC baru dihitung saat ada dana positif (2023)
+    assert k.loc[2, "nama"] == "ICE" and k.loc[1, "nama"] == ""
+    assert analisis.klien_baru_per_tahun(trx.iloc[0:0]).empty

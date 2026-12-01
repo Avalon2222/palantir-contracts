@@ -251,6 +251,17 @@ with tab_waktu:
     c3.metric("Transaksi negatif (de-obligasi)", f"{(trx['nilai_usd'] < 0).sum()} baris",
               help="Dana yang ditarik kembali (pembatalan, koreksi). Ikut dihitung agar total sesuai USAspending.")
 
+    baru = analisis.klien_baru_per_tahun(trx)
+    if not baru.empty:
+        fig = px.bar(baru, x="tahun", y="klien_baru", text="klien_baru", custom_data=["nama"],
+                     color_discrete_sequence=[WARNA_UTAMA], title="Instansi yang pertama kali membayar Palantir, per tahun")
+        fig.update_traces(hovertemplate="<b>%{x}</b>: %{y} klien baru<br>%{customdata[0]}<extra></extra>",
+                          textposition="outside", cliponaxis=False)
+        fig.update_layout(yaxis_title="sub-instansi", xaxis_title=None)
+        st.plotly_chart(rapikan(fig, 320), width="stretch")
+        st.caption("Dihitung dalam rentang tahun dan sektor yang dipilih: instansi yang sudah jadi klien sebelum "
+                   "rentang ini akan terhitung baru di tahun pertama rentang.")
+
     st.markdown("#### Momen penting")
     tampil_momen = st.checkbox("Tandai momen penting di grafik kumulatif", value=True)
     kum = analisis.kumulatif(trx)

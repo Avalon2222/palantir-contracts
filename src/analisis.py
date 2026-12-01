@@ -275,3 +275,23 @@ def temuan_utama(trx: pd.DataFrame, uk: pd.DataFrame, idv: pd.DataFrame) -> dict
         "konsentrasi_top5": konsentrasi(trx, 5),
         "plafon_aktif": float(plafon["plafon_usd"].sum()),
     }
+
+
+def klien_baru_per_tahun(trx: pd.DataFrame) -> pd.DataFrame:
+    """Berapa sub-instansi yang pertama kali mendapat dana dari Palantir di tiap tahun, dan siapa saja.
+
+    Tahun pertama dihitung dari transaksi bernilai positif; instansi yang hanya punya koreksi (nilai negatif)
+    belum dianggap klien. Tahun tanpa klien baru tetap muncul dengan 0.
+    """
+    kolom = ["tahun", "klien_baru", "nama"]
+    d = trx[(trx["nilai_usd"] > 0) & trx["tahun"].notna()]
+    if d.empty:
+        return pd.DataFrame(columns=kolom)
+    nama = d["nama_pendek"].fillna("(?)")
+    pertama = d.assign(nama_pendek=nama).groupby("nama_pendek")["tahun"].min().astype(int)
+    semua = range(int(d["tahun"].min()), int(d["tahun"].max()) + 1)
+    baris = []
+    for t in semua:
+        daftar = sorted(pertama[pertama == t].index)
+        baris.append({"tahun": t, "klien_baru": len(daftar), "nama": ", ".join(daftar)})
+    return pd.DataFrame(baris, columns=kolom)
