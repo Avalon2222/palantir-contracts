@@ -349,6 +349,16 @@ with tab_instansi:
                "sejak pandemi 2020, Air Force masuk besar mulai 2021, lalu Army, ICE, State Department, dan VA meledak "
                "setelah 2024. Dua tahun terakhir saja menyumbang lebih dari separuh seluruh dana.")
 
+    pilihan_banding = st.multiselect("Bandingkan instansi dari tahun ke tahun", inst["nama_pendek"].dropna().tolist(),
+                                     default=inst["nama_pendek"].dropna().head(2).tolist(), max_selections=5, key="banding_instansi")
+    if pilihan_banding:
+        banding = analisis.bandingkan_instansi(trx, pilihan_banding)
+        fig = px.line(banding, x="tahun", y="nilai_usd", color="nama_pendek", markers=True,
+                      title="Dana per tahun untuk instansi yang dipilih")
+        fig.update_traces(hovertemplate="%{x}: $%{y:,.0f}<extra></extra>")
+        fig.update_layout(yaxis_title=None, xaxis_title=None, yaxis_tickformat="$.2s", legend_title=None)
+        st.plotly_chart(rapikan(fig, 360), width="stretch")
+
     st.markdown("#### Sedikit kontrak raksasa atau banyak kontrak kecil?")
     ukuran = analisis.sebaran_ukuran(kontrak)
     fig = go.Figure()

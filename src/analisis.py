@@ -314,3 +314,22 @@ def durasi_per_sektor(kontrak: pd.DataFrame) -> pd.DataFrame:
                                 terpanjang_tahun=("durasi", "max")).reset_index()
     g[["median_tahun", "terpanjang_tahun"]] = g[["median_tahun", "terpanjang_tahun"]].round(1)
     return g.sort_values(["median_tahun", "sektor"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
+
+
+def bandingkan_instansi(trx: pd.DataFrame, instansi: list[str]) -> pd.DataFrame:
+    """Dana per tahun untuk beberapa instansi (nama pendek) berdampingan, dalam bentuk panjang untuk grafik garis.
+
+    Semua tahun dari data yang diberikan muncul untuk tiap instansi (0 bila tidak ada transaksi), supaya garisnya
+    tidak melompati tahun kosong. Nama yang tidak ada di data ditolak.
+    """
+    kolom = ["tahun", "nama_pendek", "nilai_usd"]
+    asing = [n for n in instansi if n not in set(trx["nama_pendek"].dropna())]
+    if asing:
+        raise ValueError(f"Instansi tidak ada di data: {', '.join(asing)}")
+    if trx.empty or not instansi:
+        return pd.DataFrame(columns=kolom)
+    semua = range(int(trx["tahun"].min()), int(trx["tahun"].max()) + 1)
+    d = trx[trx["nama_pendek"].isin(instansi)]
+    tabel = d.pivot_table(index="tahun", columns="nama_pendek", values="nilai_usd", aggfunc="sum", fill_value=0.0)
+    tabel = tabel.reindex(index=semua, columns=list(dict.fromkeys(instansi)), fill_value=0.0)
+    return tabel.rename_axis("tahun").reset_index().melt(id_vars="tahun", var_name="nama_pendek", value_name="nilai_usd")[kolom]
