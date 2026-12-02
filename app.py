@@ -604,6 +604,9 @@ with tab_data:
     c2.download_button("⬇️ Kontrak payung AS", idv_semua.drop(columns=["url"]).to_csv(index=False).encode("utf-8"),
                        "as_idv.csv", "text/csv")
     c3.download_button("⬇️ Kontrak Inggris", uk_semua.to_csv(index=False).encode("utf-8"), "uk_kontrak.csv", "text/csv")
+    st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(trx, uk, idv, rentang).encode("utf-8"),
+                       f"laporan_palantir_{rentang[0]}_{rentang[1]}.md", "text/markdown",
+                       help="Angka utama, porsi sektor, instansi teratas, dan kontrak Inggris sesuai filter dalam format Markdown.")
     with st.expander("🩺 Cek kualitas data (sesuai filter)"):
         st.caption("Pemeriksaan otomatis: award_id atau tanggal kosong, tahun tidak cocok, nilai kosong, sektor di luar daftar, "
                    "kontrak Inggris tanpa nilai. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

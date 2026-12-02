@@ -10,7 +10,8 @@ def _idx(hasil: pd.DataFrame) -> pd.DataFrame:
 
 
 def _idv():
-    return pd.DataFrame({"award_id": ["X1"], "plafon_usd": [1000.0], "sektor": ["Militer & pertahanan"]})
+    return pd.DataFrame({"award_id": ["X1"], "plafon_usd": [1000.0], "diikat_usd": [250.0], "multi_vendor": [False],
+                         "sektor": ["Militer & pertahanan"]})
 
 
 def test_cek_kualitas_contoh():
@@ -43,3 +44,19 @@ def test_cek_kualitas_menangkap_masalah():
 def test_cek_kualitas_kosong():
     hasil = _idx(laporan.cek_kualitas(trx_contoh().iloc[0:0], uk_contoh().iloc[0:0]))
     assert list(hasil.index) == ["Transaksi AS", "Kontrak Inggris"] and (hasil["status"] == "perhatian").all()
+
+
+def test_laporan_markdown_lengkap():
+    trx, uk = trx_contoh(), uk_contoh()
+    teks = laporan.laporan_markdown(trx, uk, _idv(), (2020, 2022))
+    T = analisis.temuan_utama(trx, uk, _idv())
+    assert teks.startswith("# Palantir Contracts: kontrak pemerintah AS dan Inggris 2020–2022")
+    assert f"Obligasi federal AS: **{analisis.format_usd(T['total_as'])}** dari **4** kontrak" in teks
+    assert "Kontrak Inggris (non-framework): **2**" in teks
+    assert "## Porsi sektor (AS)" in teks and "| Militer & pertahanan |" in teks
+    assert "## Instansi teratas (AS)" in teks
+
+
+def test_laporan_markdown_kosong():
+    teks = laporan.laporan_markdown(trx_contoh().iloc[0:0], uk_contoh().iloc[0:0], _idv(), (2020, 2022))
+    assert "Tidak ada kontrak" in teks
