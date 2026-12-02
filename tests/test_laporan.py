@@ -1,0 +1,45 @@
+"""Tes src/laporan.py: cek kualitas, laporan Markdown, teks bagikan."""
+import pandas as pd
+
+from src import analisis, laporan
+from tests.test_analisis import trx_contoh, uk_contoh
+
+
+def _idx(hasil: pd.DataFrame) -> pd.DataFrame:
+    return hasil.set_index("pemeriksaan")
+
+
+def _idv():
+    return pd.DataFrame({"award_id": ["X1"], "plafon_usd": [1000.0], "sektor": ["Militer & pertahanan"]})
+
+
+def test_cek_kualitas_contoh():
+    hasil = _idx(laporan.cek_kualitas(trx_contoh(), uk_contoh()))
+    assert hasil.loc["Transaksi AS", "nilai"] == "6"
+    assert hasil.loc["Transaksi tanpa award_id", "status"] == "ok"
+    assert hasil.loc["Tahun tidak cocok dengan tanggal", "status"] == "ok"
+    assert hasil.loc["Transaksi bernilai negatif (de-obligasi)", "nilai"] == "1 (17%)"
+    assert hasil.loc["Tanpa negara bagian", "nilai"] == "1 (17%)" and hasil.loc["Tanpa negara bagian", "status"] == "ok"
+    assert hasil.loc["Kontrak Inggris", "nilai"] == "3" and hasil.loc["Kontrak Inggris tanpa nilai", "status"] == "ok"
+
+
+def test_cek_kualitas_menangkap_masalah():
+    trx, uk = trx_contoh(), uk_contoh()
+    trx.loc[0, "award_id"] = ""
+    trx.loc[1, "tahun"] = 1999
+    trx.loc[2, "nilai_usd"] = float("nan")
+    trx.loc[3, "sektor"] = "Antariksa"
+    uk.loc[0, "nilai_gbp"] = 0.0
+    uk.loc[1, "tahun"] = None
+    hasil = _idx(laporan.cek_kualitas(trx, uk))
+    assert hasil.loc["Transaksi tanpa award_id", "nilai"] == "1"
+    assert hasil.loc["Tahun tidak cocok dengan tanggal", "nilai"] == "1"
+    assert hasil.loc["Nilai USD kosong", "nilai"] == "1"
+    assert hasil.loc["Sektor di luar daftar", "nilai"] == "1"
+    assert hasil.loc["Kontrak Inggris tanpa nilai", "nilai"] == "1"
+    assert hasil.loc["Kontrak Inggris tanpa tahun", "nilai"] == "1"
+
+
+def test_cek_kualitas_kosong():
+    hasil = _idx(laporan.cek_kualitas(trx_contoh().iloc[0:0], uk_contoh().iloc[0:0]))
+    assert list(hasil.index) == ["Transaksi AS", "Kontrak Inggris"] and (hasil["status"] == "perhatian").all()
