@@ -607,6 +607,9 @@ with tab_data:
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(trx, uk, idv, rentang).encode("utf-8"),
                        f"laporan_palantir_{rentang[0]}_{rentang[1]}.md", "text/markdown",
                        help="Angka utama, porsi sektor, instansi teratas, dan kontrak Inggris sesuai filter dalam format Markdown.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum filter saat ini. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(trx, uk, idv, rentang), language=None)
     with st.expander("🩺 Cek kualitas data (sesuai filter)"):
         st.caption("Pemeriksaan otomatis: award_id atau tanggal kosong, tahun tidak cocok, nilai kosong, sektor di luar daftar, "
                    "kontrak Inggris tanpa nilai. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
