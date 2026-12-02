@@ -20,7 +20,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, muat_data, sektor
+from src import analisis, laporan, muat_data, sektor
 from src.analisis import format_gbp, format_usd
 from src.sektor import URUTAN_SEKTOR, WARNA_SEKTOR
 
@@ -604,6 +604,10 @@ with tab_data:
     c2.download_button("⬇️ Kontrak payung AS", idv_semua.drop(columns=["url"]).to_csv(index=False).encode("utf-8"),
                        "as_idv.csv", "text/csv")
     c3.download_button("⬇️ Kontrak Inggris", uk_semua.to_csv(index=False).encode("utf-8"), "uk_kontrak.csv", "text/csv")
+    with st.expander("🩺 Cek kualitas data (sesuai filter)"):
+        st.caption("Pemeriksaan otomatis: award_id atau tanggal kosong, tahun tidak cocok, nilai kosong, sektor di luar daftar, "
+                   "kontrak Inggris tanpa nilai. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(trx, uk), width="stretch", hide_index=True)
 
 # ----------------------------------------------------------------------------
 # TAB 8. CARA KERJA
