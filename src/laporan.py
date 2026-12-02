@@ -51,3 +51,33 @@ def cek_kualitas(trx: pd.DataFrame, uk: pd.DataFrame) -> pd.DataFrame:
             catat("Kontrak Inggris tanpa tahun", tahun_kosong, tahun_kosong > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(trx: pd.DataFrame, uk: pd.DataFrame, idv: pd.DataFrame, rentang: tuple[int, int], n_teratas: int = 5) -> str:
+    """Laporan Markdown: angka utama, porsi sektor, instansi teratas, dan kontrak Inggris."""
+    baris = [f"# Palantir Contracts: kontrak pemerintah AS dan Inggris {rentang[0]}–{rentang[1]}", ""]
+    if trx.empty and uk.empty:
+        baris.append("_Tidak ada kontrak yang cocok dengan filter._")
+        return "\n".join(baris)
+    T = analisis.temuan_utama(trx, uk, idv)
+    baris += [
+        f"- Obligasi federal AS: **{format_usd(T['total_as'])}** dari **{T['jumlah_kontrak_as']:,}** kontrak di **{T['jumlah_instansi']}** sub-instansi",
+        f"- Porsi militer & pertahanan: **{T['persen_militer']:.0f}%**; dua tahun terakhir: **{T['persen_dua_tahun_terakhir']:.0f}%** dari total",
+        f"- Instansi teratas: **{T['instansi_teratas']}** ({T['persen_instansi_teratas']:.0f}%); konsentrasi 5 teratas **{T['konsentrasi_top5']:.0f}%**",
+        f"- Kontrak Inggris (non-framework): **{T['jumlah_kontrak_uk']:,}** senilai **{format_gbp(T['total_uk_gbp'])}**",
+    ]
+    if T["tahun_rekor"] is not None:
+        baris.append(f"- Tahun rekor AS: **{T['tahun_rekor']}** ({format_usd(T['nilai_rekor'])})")
+    if not trx.empty:
+        porsi = analisis.porsi_sektor(trx)
+        baris += ["", "## Porsi sektor (AS)", "", "| Sektor | Obligasi | Porsi |", "|---|---|---|"]
+        baris += [f"| {p.sektor} | {format_usd(p.nilai_usd)} | {p.persen:.0f}% |" for p in porsi.itertuples()]
+        instansi = analisis.per_instansi(trx).head(n_teratas)
+        baris += ["", "## Instansi teratas (AS)", "", "| Instansi | Sektor | Obligasi |", "|---|---|---|"]
+        baris += [f"| {i.nama_pendek} | {i.sektor} | {format_usd(i.nilai_usd)} |" for i in instansi.itertuples()]
+    if not uk.empty and "pembeli" in uk.columns:
+        pembeli = uk[~uk["framework"]].groupby("pembeli")["nilai_gbp"].sum().sort_values(ascending=False, kind="mergesort").head(n_teratas)
+        baris += ["", "## Pembeli teratas (Inggris)", "", "| Pembeli | Nilai |", "|---|---|"]
+        baris += [f"| {nama} | {format_gbp(v)} |" for nama, v in pembeli.items()]
+    baris += ["", "_Sumber: USAspending.gov dan Contracts Finder; diolah di Palantir Contracts._"]
+    return "\n".join(baris)
