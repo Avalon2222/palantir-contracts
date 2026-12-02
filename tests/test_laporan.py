@@ -60,3 +60,17 @@ def test_laporan_markdown_lengkap():
 def test_laporan_markdown_kosong():
     teks = laporan.laporan_markdown(trx_contoh().iloc[0:0], uk_contoh().iloc[0:0], _idv(), (2020, 2022))
     assert "Tidak ada kontrak" in teks
+
+
+def test_teks_bagikan_lengkap_dan_dipotong():
+    trx, uk = trx_contoh(), uk_contoh()
+    teks = laporan.teks_bagikan(trx, uk, _idv(), (2020, 2022))
+    assert teks.startswith("Palantir Contracts 2020–2022: pemerintah AS mengikat ")
+    assert "lewat 4 kontrak" in teks and "Inggris: 2 kontrak" in teks
+    assert teks.endswith("#Palantir #OpenData") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(trx, uk, _idv(), (2020, 2022), batas=40)
+    assert len(pendek) <= 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong():
+    assert "tidak ada kontrak" in laporan.teks_bagikan(trx_contoh().iloc[0:0], uk_contoh().iloc[0:0], _idv(), (2020, 2022))

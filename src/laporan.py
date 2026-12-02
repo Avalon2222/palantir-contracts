@@ -81,3 +81,18 @@ def laporan_markdown(trx: pd.DataFrame, uk: pd.DataFrame, idv: pd.DataFrame, ren
         baris += [f"| {nama} | {format_gbp(v)} |" for nama, v in pembeli.items()]
     baris += ["", "_Sumber: USAspending.gov dan Contracts Finder; diolah di Palantir Contracts._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(trx: pd.DataFrame, uk: pd.DataFrame, idv: pd.DataFrame, rentang: tuple[int, int], batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum filter saat ini, siap ditempel ke media sosial."""
+    if trx.empty and uk.empty:
+        return f"Palantir Contracts {rentang[0]}–{rentang[1]}: tidak ada kontrak yang cocok dengan filter."
+    T = analisis.temuan_utama(trx, uk, idv)
+    teks = (
+        f"Palantir Contracts {rentang[0]}–{rentang[1]}: pemerintah AS mengikat {format_usd(T['total_as'])} ke Palantir lewat "
+        f"{T['jumlah_kontrak_as']:,} kontrak, {T['persen_militer']:.0f}% untuk militer & pertahanan. Instansi teratas {T['instansi_teratas']}. "
+        f"Inggris: {T['jumlah_kontrak_uk']} kontrak, {format_gbp(T['total_uk_gbp'])}. #Palantir #OpenData"
+    )
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks
