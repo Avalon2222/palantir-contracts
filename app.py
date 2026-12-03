@@ -20,7 +20,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, glosarium, laporan, muat_data, sektor
+from src import analisis, glosarium, laporan, muat_data, sektor, tautan
 from src.analisis import format_gbp, format_usd
 from src.sektor import URUTAN_SEKTOR, WARNA_SEKTOR
 
@@ -104,14 +104,22 @@ TAHUN_MIN, TAHUN_MAKS = int(trx_semua["tahun"].min()), int(trx_semua["tahun"].ma
 # 2. SIDEBAR
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("🔮 Follow the Contracts")
     st.caption("Ke mana uang pemerintah mengalir ke Palantir: dari Pentagon, ICE, sampai NHS.")
 
     st.subheader("Filter")
-    rentang = st.slider("Rentang tahun", TAHUN_MIN, TAHUN_MAKS, (TAHUN_MIN, TAHUN_MAKS))
+    rentang = st.slider("Rentang tahun", TAHUN_MIN, TAHUN_MAKS,
+                        tautan.baca_rentang(params_url, "tahun", TAHUN_MIN, TAHUN_MAKS, (TAHUN_MIN, TAHUN_MAKS)))
     basis = st.radio("Basis tahun (data AS)", ["Kalender", "Fiskal AS"], horizontal=True,
+                     index=1 if tautan.baca_pilihan(params_url, "basis", ["kalender", "fiskal"], "kalender") == "fiskal" else 0,
                      help="Tahun fiskal federal AS dimulai 1 Oktober. Contoh: transaksi 15 Okt 2025 masuk FY2026.")
-    sektor_pilih = st.multiselect("Sektor", URUTAN_SEKTOR, default=URUTAN_SEKTOR,
+    sektor_pilih = st.multiselect("Sektor", URUTAN_SEKTOR, default=tautan.baca_daftar(params_url, "sektor", URUTAN_SEKTOR, URUTAN_SEKTOR),
                                   help="Setiap instansi dipetakan ke satu sektor dengan aturan di src/sektor.py.")
     mode_belajar = st.toggle("🎓 Learning mode", value=False,
                              help="Tampilkan penjelasan istilah, rumus, dan potongan kode di setiap bagian.")
