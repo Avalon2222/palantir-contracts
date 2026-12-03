@@ -121,6 +121,13 @@ with st.sidebar:
                      help="Tahun fiskal federal AS dimulai 1 Oktober. Contoh: transaksi 15 Okt 2025 masuk FY2026.")
     sektor_pilih = st.multiselect("Sektor", URUTAN_SEKTOR, default=tautan.baca_daftar(params_url, "sektor", URUTAN_SEKTOR, URUTAN_SEKTOR),
                                   help="Setiap instansi dipetakan ke satu sektor dengan aturan di src/sektor.py.")
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"tahun": rentang, "basis": "fiskal" if basis == "Fiskal AS" else "kalender", "sektor": sektor_pilih}
+    bawaan_url = {"tahun": (TAHUN_MIN, TAHUN_MAKS), "basis": "kalender", "sektor": URUTAN_SEKTOR}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False,
                              help="Tampilkan penjelasan istilah, rumus, dan potongan kode di setiap bagian.")
     st.caption(
