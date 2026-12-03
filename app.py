@@ -20,7 +20,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, laporan, muat_data, sektor
+from src import analisis, glosarium, laporan, muat_data, sektor
 from src.analisis import format_gbp, format_usd
 from src.sektor import URUTAN_SEKTOR, WARNA_SEKTOR
 
@@ -619,6 +619,15 @@ with tab_data:
 # TAB 8. CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander("📖 Glosarium istilah"):
+        kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: plafon", key="cari_istilah")
+        hasil_istilah = glosarium.cari_istilah(kueri_istilah)
+        if not hasil_istilah:
+            st.caption("Istilah tidak ditemukan. Coba kata lain.")
+        for istilah, arti in hasil_istilah:
+            st.markdown(f"**{istilah}**: {arti}")
+
     st.subheader("Cara kerja")
     st.markdown(
         """
