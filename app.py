@@ -20,7 +20,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, glosarium, laporan, muat_data, sektor, tautan
+from src import aksesibel, analisis, glosarium, laporan, muat_data, sektor, tautan
 from src.analisis import format_gbp, format_usd
 from src.sektor import URUTAN_SEKTOR, WARNA_SEKTOR
 
@@ -202,7 +202,7 @@ with tab_peta:
                     lataxis_range=[-35, 75], lonaxis_range=[-140, 150])
     fig = rapikan(fig, 540)
     fig.update_layout(margin=dict(l=0, r=0, t=70, b=0))
-    st.plotly_chart(fig, width="stretch")
+    aksesibel.tampilkan_grafik(st, "g1", fig, width="stretch")
     luar_negeri = negara[~negara["iso3"].isin(["USA", "GBR"])]
     if not luar_negeri.empty:
         st.caption(md("Di luar AS dan Inggris, place of performance mencatat pekerjaan di: "
@@ -219,7 +219,7 @@ with tab_peta:
                           marker_line_color="#0a0c10")
         fig.update_geos(bgcolor="rgba(0,0,0,0)", lakecolor="#0d1117", landcolor="#1a1f29", showlakes=True)
         fig.update_layout(coloraxis_colorbar=dict(title="USD", tickformat="$.2s"))
-        st.plotly_chart(rapikan(fig, 420), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g2", rapikan(fig, 420), width="stretch")
     with kanan:
         top = bagian.head(8).copy()
         top["Nilai"] = top["nilai_usd"].map(format_usd)
@@ -255,7 +255,7 @@ with tab_waktu:
     if TAHUN_BERJALAN <= rentang[1]:
         fig.add_annotation(x=TAHUN_BERJALAN, y=1.0, yref="paper", text="berjalan", showarrow=False,
                            font=dict(color="#9aa3b2", size=11), yanchor="bottom")
-    st.plotly_chart(rapikan(fig, 460), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g3", rapikan(fig, 460), width="stretch")
 
     rasio = analisis.pertumbuhan(trx, max(rentang[0], 2020), min(rentang[1], 2025))
     laju = analisis.cagr(trx, max(rentang[0], 2016), min(rentang[1], 2025))
@@ -273,7 +273,7 @@ with tab_waktu:
         fig.update_traces(hovertemplate="<b>%{x}</b>: %{y} klien baru<br>%{customdata[0]}<extra></extra>",
                           textposition="outside", cliponaxis=False)
         fig.update_layout(yaxis_title="sub-instansi", xaxis_title=None)
-        st.plotly_chart(rapikan(fig, 320), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g4", rapikan(fig, 320), width="stretch")
         st.caption("Dihitung dalam rentang tahun dan sektor yang dipilih: instansi yang sudah jadi klien sebelum "
                    "rentang ini akan terhitung baru di tahun pertama rentang.")
 
@@ -298,7 +298,7 @@ with tab_waktu:
                 hovertemplate="<b>%{customdata[0]}</b><br>%{x|%d %b %Y}<br>%{customdata[1]}<extra></extra>"))
     fig.update_layout(title="Total berjalan dana federal AS (hover berlian untuk cerita di baliknya)",
                       yaxis_tickformat="$.2s", hovermode="closest")
-    st.plotly_chart(rapikan(fig, 440), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g5", rapikan(fig, 440), width="stretch")
 
     for r in momen[momen["tanggal"].dt.year.between(*rentang)].iloc[::-1].itertuples():
         bendera = "🇺🇸" if r.negara == "AS" else "🇬🇧"
@@ -327,14 +327,14 @@ with tab_instansi:
         fig.update_traces(hovertemplate="<b>%{y}</b><br>$%{x:,.0f}<extra></extra>", textposition="outside", cliponaxis=False)
         fig.update_layout(showlegend=False, xaxis_tickformat="$.2s", yaxis_title=None, xaxis_title=None,
                           xaxis_range=[0, porsi["nilai_usd"].max() * 1.2])
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g6", rapikan(fig, 400), width="stretch")
     with kanan:
         fig = px.treemap(inst, path=[px.Constant("Pemerintah AS"), "sektor", "nama_pendek"], values="nilai_usd",
                          color="sektor", color_discrete_map={**WARNA_SEKTOR, "(?)": "#1a1f29"},
                          title="Peta pohon: sektor → instansi")
         fig.update_traces(hovertemplate="<b>%{label}</b><br>$%{value:,.0f}<extra></extra>", root_color="#11151c",
                           marker=dict(line=dict(color="#0a0c10", width=1)))
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g7", rapikan(fig, 400), width="stretch")
 
     n_top = st.slider("Jumlah instansi di grafik", 5, min(30, len(inst)), min(15, len(inst)))
     top = inst.head(n_top).iloc[::-1]
@@ -345,7 +345,7 @@ with tab_instansi:
                                     "%{customdata[2]}–%{customdata[3]}<extra></extra>")
     fig.update_layout(yaxis_title=None, xaxis_title=None, xaxis_tickformat="$.2s",
                       yaxis_categoryorder="total ascending")
-    st.plotly_chart(rapikan(fig, 140 + 28 * n_top), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g8", rapikan(fig, 140 + 28 * n_top), width="stretch")
 
     st.markdown("#### Kapan setiap instansi mulai membeli")
     teratas = inst.head(14)["sub_instansi"].tolist()
@@ -359,7 +359,7 @@ with tab_instansi:
                     title="Sebaran dana tiap instansi per tahun (% dari total instansi itu)")
     fig.update_traces(customdata=(panas / 1e6).values, xgap=2, ygap=2,
                       hovertemplate="<b>%{y}</b> · %{x}<br>%{z:.0f}% dana instansi ini<br>$%{customdata:,.1f} juta<extra></extra>")
-    st.plotly_chart(rapikan(fig, 480), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g9", rapikan(fig, 480), width="stretch")
     st.caption("Pola yang terlihat: pelanggan awal Palantir adalah SOCOM, FBI, dan DOJ (puncak 2014–2018). NIH melonjak "
                "sejak pandemi 2020, Air Force masuk besar mulai 2021, lalu Army, ICE, State Department, dan VA meledak "
                "setelah 2024. Dua tahun terakhir saja menyumbang lebih dari separuh seluruh dana.")
@@ -372,7 +372,7 @@ with tab_instansi:
                       title="Dana per tahun untuk instansi yang dipilih")
         fig.update_traces(hovertemplate="%{x}: $%{y:,.0f}<extra></extra>")
         fig.update_layout(yaxis_title=None, xaxis_title=None, yaxis_tickformat="$.2s", legend_title=None)
-        st.plotly_chart(rapikan(fig, 360), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g10", rapikan(fig, 360), width="stretch")
 
     st.markdown("#### Sedikit kontrak raksasa atau banyak kontrak kecil?")
     ukuran = analisis.sebaran_ukuran(kontrak)
@@ -384,7 +384,7 @@ with tab_instansi:
     fig.update_layout(barmode="group", yaxis_title="Jumlah kontrak",
                       yaxis2=dict(title="% dana", overlaying="y", side="right", showgrid=False, ticksuffix="%"),
                       title="Kontrak per kelas ukuran: jumlah vs porsi dana")
-    st.plotly_chart(rapikan(fig, 400), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g11", rapikan(fig, 400), width="stretch")
 
     durasi = analisis.durasi_per_sektor(kontrak)
     if not durasi.empty:
@@ -396,7 +396,7 @@ with tab_instansi:
                                         "terpanjang %{customdata[1]:.1f} tahun<extra></extra>")
         fig.update_layout(showlegend=False, yaxis_title=None, xaxis_title=None,
                           xaxis_range=[0, durasi["median_tahun"].max() * 1.25 + 0.1])
-        st.plotly_chart(rapikan(fig, 340), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g12", rapikan(fig, 340), width="stretch")
 
     st.markdown("#### Kontrak yang segera berakhir")
     hari = st.select_slider("Berakhir dalam", options=[90, 180, 365, 730], value=365,
@@ -454,7 +454,7 @@ with tab_plafon:
         fig.update_layout(barmode="overlay", xaxis_tickformat="$.2s", yaxis_title=None,
                           xaxis_type="log" if multi else "linear",
                           title="Plafon kontrak payung vs dana yang sudah diikat" + (" (skala log)" if multi else ""))
-        st.plotly_chart(rapikan(fig, 140 + 30 * len(pv)), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g13", rapikan(fig, 140 + 30 * len(pv)), width="stretch")
 
         tot_plafon, tot_diikat = pv["plafon_usd"].sum(), pv["diikat_usd"].sum()
         c1, c2, c3 = st.columns(3)
@@ -506,7 +506,7 @@ with tab_uk:
                                  zoom=4.6, center=dict(lat=53.4, lon=-2.0), map_style="carto-darkmatter", size_max=38,
                                  title="Kantor pembeli (kode pos pengumuman)")
             fig.update_traces(hovertemplate="<b>%{hovertext}</b><br>%{customdata[0]}<br>%{customdata[1]} · %{customdata[2]}<extra></extra>")
-            st.plotly_chart(rapikan(fig, 520), width="stretch")
+            aksesibel.tampilkan_grafik(st, "g14", rapikan(fig, 520), width="stretch")
         with kanan:
             per_pembeli = (uk_inti.groupby(["pembeli_rapi", "sektor"], as_index=False)["nilai_gbp"].sum()
                            .sort_values("nilai_gbp").tail(12))
@@ -516,7 +516,7 @@ with tab_uk:
             fig.update_traces(hovertemplate="<b>%{y}</b><br>£%{x:,.0f}<extra></extra>")
             fig.update_layout(yaxis_title=None, xaxis_title=None, xaxis_tickprefix="£", xaxis_tickformat=".2s",
                               showlegend=False, yaxis_categoryorder="total ascending")
-            st.plotly_chart(rapikan(fig, 520), width="stretch")
+            aksesibel.tampilkan_grafik(st, "g15", rapikan(fig, 520), width="stretch")
 
         gab = analisis.gabung_as_uk(trx, uk)
         fig = px.bar(gab, x="tahun", y="nilai_usd", color="negara", barmode="group",
@@ -524,7 +524,7 @@ with tab_uk:
                      title="AS vs Inggris per tahun (USD; Inggris dikonversi dengan kurs rata-rata tahunan)")
         fig.update_traces(hovertemplate="%{x}<br>$%{y:,.0f}<extra></extra>")
         fig.update_layout(yaxis_tickformat="$.2s", xaxis_title=None, yaxis_title=None)
-        st.plotly_chart(rapikan(fig, 380), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g16", rapikan(fig, 380), width="stretch")
 
         tabel = uk.sort_values("tanggal", ascending=False)[
             ["tanggal", "pembeli_rapi", "judul", "nilai_gbp", "sektor", "framework", "url"]].copy()
