@@ -142,3 +142,16 @@ def test_ambil_kontrak_as_ganti_nama_kolom(monkeypatch):
     assert df["award_id"].tolist() == ["K1"]
     assert {"nilai_usd", "dibayar_usd", "penerima"} <= set(df.columns)
     assert not {"internal_id", "agency_slug"} & set(df.columns)
+
+
+def test_buang_transaksi_ganda_hanya_baris_yang_persis_sama():
+    df = pd.DataFrame({
+        "tanggal": ["2026-01-09", "2026-01-09", "2026-01-09"],
+        "award_id": ["W519TC26F0012"] * 3,
+        "nilai_usd": [100.0, 100.0, 100.0],
+        "modifikasi": ["P00001", "P00001", "P00002"],
+    })
+    hasil = kd.buang_transaksi_ganda(df)
+    assert len(hasil) == 2
+    assert hasil["nilai_usd"].sum() == 200.0
+    assert list(hasil.index) == [0, 1]
