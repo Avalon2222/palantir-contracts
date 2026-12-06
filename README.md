@@ -57,6 +57,16 @@ software pengawasan diawasi balik dengan data terbuka.
 | 🇬🇧 **£376 juta di Inggris** | 65% dari sektor kesehatan (NHS, termasuk Federated Data Platform £182 juta) dan 25% dari Kementerian Pertahanan |
 | 📍 **63% "dikerjakan" di California** | Place of performance sering kali kantor Palantir sendiri, bukan lokasi instansi pembeli |
 
+## 🚀 Mulai dari sini
+
+**Instansi mana yang paling banyak membayar Palantir, dan untuk apa?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **📈 Timeline**: Lihat kapan nilai kontrak Palantir melonjak dan peristiwa di baliknya.
+2. **🏛️ Per instansi**: Bandingkan belanja beberapa instansi untuk Palantir dari tahun ke tahun.
+3. **🔎 Cari kontrak**: Ketik kata kunci seperti Army atau NHS untuk menemukan kontrak tertentu.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
