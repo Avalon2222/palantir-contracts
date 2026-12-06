@@ -20,7 +20,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, sektor, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, panduan, sektor, tautan
 from src.analisis import format_gbp, format_usd
 from src.sektor import URUTAN_SEKTOR, WARNA_SEKTOR
 
@@ -178,16 +178,26 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Momen penting (kurasi)", momen["tanggal"], "statis"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_peta, tab_waktu, tab_instansi, tab_plafon, tab_uk, tab_cari, tab_data, tab_cara = st.tabs([
-    "🗺️ Peta", "📈 Timeline", "🏛️ Per instansi", "💰 Plafon vs realisasi", "🇬🇧 Inggris",
-    "🔎 Cari kontrak", "🧾 Data & sumber", "⚙️ Cara kerja",
-])
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["🗺️ Peta", "📈 Timeline", "🏛️ Per instansi", "💰 Plafon vs realisasi", "🇬🇧 Inggris",
+             "🔎 Cari kontrak", "🧾 Data & sumber", "⚙️ Cara kerja"]
+tab_peta, tab_waktu, tab_instansi, tab_plafon, tab_uk, tab_cari, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------
 # TAB 1. PETA
 # ----------------------------------------------------------------------------
 with tab_peta:
+    tampilkan_tip(LABEL_TAB[0])
     st.subheader("Di mana kontraknya dikerjakan")
     st.markdown(
         f"<div class='kartu'>Sejak {rentang[0]}, pemerintah AS mengikat <b>{format_usd(T['total_as'])}</b> untuk Palantir "
@@ -252,6 +262,7 @@ with tab_peta:
 # TAB 2. TIMELINE
 # ----------------------------------------------------------------------------
 with tab_waktu:
+    tampilkan_tip(LABEL_TAB[1])
     st.subheader("Dari startup kecil ke kontraktor perang")
     per_th = analisis.per_tahun_sektor(trx)
     per_th = per_th[per_th["sektor"].isin(sektor_pilih)]
@@ -326,6 +337,7 @@ with tab_waktu:
 # TAB 3. PER INSTANSI
 # ----------------------------------------------------------------------------
 with tab_instansi:
+    tampilkan_tip(LABEL_TAB[2])
     st.subheader("Siapa pelanggan terbesarnya")
     inst = analisis.per_instansi(trx)
     kiri, kanan = st.columns([1, 1])
@@ -440,6 +452,7 @@ with tab_instansi:
 # TAB 4. PLAFON VS REALISASI
 # ----------------------------------------------------------------------------
 with tab_plafon:
+    tampilkan_tip(LABEL_TAB[3])
     st.subheader("Plafon miliaran, realisasi berapa?")
     st.markdown("Berita sering menulis *“Palantir dapat kontrak \\$10 miliar”*. Angka itu biasanya **plafon** kontrak payung "
                 "(IDV): batas atas pesanan yang *boleh* dibuat, bukan uang yang sudah keluar. Grafik ini membandingkan "
@@ -495,6 +508,7 @@ with tab_plafon:
 # TAB 5. INGGRIS
 # ----------------------------------------------------------------------------
 with tab_uk:
+    tampilkan_tip(LABEL_TAB[4])
     st.subheader("Inggris: dari pandemi ke NHS dan Kementerian Pertahanan")
     uk_inti = uk[~uk["framework"]]
     if uk_inti.empty:
@@ -559,6 +573,7 @@ with tab_uk:
 # TAB 6. CARI KONTRAK
 # ----------------------------------------------------------------------------
 with tab_cari:
+    tampilkan_tip(LABEL_TAB[5])
     st.subheader("Cari kontrak")
     c1, c2 = st.columns([3, 1])
     kata = c1.text_input("Kata kunci (deskripsi, instansi, nomor kontrak)", placeholder="contoh: Maven, Vantage, ICE, COVID")
@@ -597,6 +612,7 @@ with tab_cari:
 # TAB 7. DATA & SUMBER
 # ----------------------------------------------------------------------------
 with tab_data:
+    tampilkan_tip(LABEL_TAB[6])
     st.subheader("Data & sumber")
     st.markdown(
         f"""
@@ -644,6 +660,7 @@ with tab_data:
 # TAB 8. CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[7])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
