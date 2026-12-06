@@ -112,8 +112,22 @@ def ambil_transaksi_as() -> pd.DataFrame:
         "product_or_service_code": "kode_psc", "product_or_service_description": "deskripsi_psc",
         "naics_code": "kode_naics", "generated_internal_id": "id_usaspending"})
     df = df.drop(columns=[c for c in df.columns if c not in kolom_transaksi()], errors="ignore")
+    df = buang_transaksi_ganda(df)
     print(f"  {len(df):,} transaksi")
     return df.sort_values(["tanggal", "award_id"]).reset_index(drop=True)
+
+
+def buang_transaksi_ganda(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Sejak akhir 2026 endpoint spending_by_transaction kadang mengembalikan transaksi yang sama dua kali
+    (semua kolom identik, termasuk nomor modifikasi). Kalau dibiarkan, total transaksi jadi jauh lebih
+    besar dari nilai kontraknya, jadi baris yang persis sama cukup disimpan sekali.
+    """
+    sebelum = len(df)
+    df = df.drop_duplicates().reset_index(drop=True)
+    if len(df) < sebelum:
+        print(f"  {sebelum - len(df):,} transaksi ganda dibuang")
+    return df
 
 
 def kolom_transaksi() -> list[str]:
