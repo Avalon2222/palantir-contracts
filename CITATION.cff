@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Follow the Contracts"
+abstract: "They see everything. Now see who pays. Peta & timeline kontrak pemerintah Palantir dari data resmi: $6,1 miliar dari AS + £376 juta dari Inggris, per instansi: militer, imigrasi, kesehatan. Python · Plotly · Streamlit"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/palantir-contracts"
+url: "https://palantir-contracts.streamlit.app"
+license: MIT
+date-released: "2026-11-05"
+keywords:
+  - "data-journalism"
+  - "data-visualization"
+  - "defense"
+  - "government-contracts"
+  - "govtech"
+  - "open-data"
+  - "osint"
+  - "palantir"
+references:
+  - type: data
+    title: "USAspending.gov API"
+    authors:
+      - name: "U.S. Department of the Treasury"
+    url: "https://api.usaspending.gov/"
+  - type: data
+    title: "Contracts Finder API"
+    authors:
+      - name: "UK Cabinet Office"
+    url: "https://www.contractsfinder.service.gov.uk/"
+  - type: data
+    title: "Frankfurter API (kurs referensi European Central Bank)"
+    authors:
+      - name: "Frankfurter"
+    url: "https://www.frankfurter.app/"

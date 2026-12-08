@@ -178,6 +178,20 @@ Rincian setiap kolom ada di [data/SUMBER_DATA.md](data/SUMBER_DATA.md).
 - Bandingkan dengan pendapatan pemerintah di laporan tahunan Palantir (10-K) untuk mengukur porsi yang tidak terlihat.
 - Analisis teks deskripsi kontrak untuk mengelompokkan produk (Gotham, Foundry, AIP, Maven).
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Follow the Contracts [Perangkat lunak]. GitHub. https://github.com/Avalon2222/palantir-contracts. Aplikasi web: https://palantir-contracts.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [USAspending.gov API](https://api.usaspending.gov/), U.S. Department of the Treasury. Lisensi: Domain publik
+- [Contracts Finder API](https://www.contractsfinder.service.gov.uk/), UK Cabinet Office. Lisensi: Open Government Licence v3.0
+- [Frankfurter API (kurs referensi European Central Bank)](https://www.frankfurter.app/), Frankfurter
+
 ## Lisensi
 
 MIT. Lihat [LICENSE](LICENSE).
