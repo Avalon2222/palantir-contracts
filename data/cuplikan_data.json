@@ -1,0 +1,139 @@
+{
+  "dibuat": "2026-12-09T13:15:28+07:00",
+  "berkas": {
+    "META.json": {
+      "nama": "META.json",
+      "ukuran": 234,
+      "baris": 6,
+      "kolom": [
+        "diperbarui",
+        "idv_as",
+        "kontrak_as",
+        "kontrak_uk",
+        "sumber",
+        "transaksi_as"
+      ],
+      "sidik": "d3e779dc3199"
+    },
+    "as_idv.csv": {
+      "nama": "as_idv.csv",
+      "ukuran": 11519,
+      "baris": 37,
+      "kolom": [
+        "award_id",
+        "penerima",
+        "instansi",
+        "sub_instansi",
+        "mulai",
+        "batas_pesan",
+        "deskripsi",
+        "jenis",
+        "id_usaspending",
+        "plafon_usd",
+        "diikat_usd",
+        "jumlah_pesanan",
+        "tipe_award"
+      ],
+      "sidik": "e824c8c15f91"
+    },
+    "as_kontrak.csv": {
+      "nama": "as_kontrak.csv",
+      "ukuran": 168211,
+      "baris": 447,
+      "kolom": [
+        "award_id",
+        "penerima",
+        "nilai_usd",
+        "dibayar_usd",
+        "instansi",
+        "sub_instansi",
+        "mulai",
+        "selesai",
+        "deskripsi",
+        "jenis",
+        "negara_bagian",
+        "kode_negara",
+        "deskripsi_psc",
+        "deskripsi_naics",
+        "id_usaspending"
+      ],
+      "sidik": "4d26e2236c2c"
+    },
+    "as_transaksi.csv": {
+      "nama": "as_transaksi.csv",
+      "ukuran": 690051,
+      "baris": 1681,
+      "kolom": [
+        "tanggal",
+        "award_id",
+        "penerima",
+        "nilai_usd",
+        "instansi",
+        "sub_instansi",
+        "instansi_pendana",
+        "sub_instansi_pendana",
+        "deskripsi",
+        "modifikasi",
+        "jenis_aksi",
+        "negara_bagian",
+        "negara_pelaksanaan",
+        "kota_pelaksanaan",
+        "kode_psc",
+        "deskripsi_psc",
+        "kode_naics",
+        "id_usaspending"
+      ],
+      "sidik": "5b1e3351a7af"
+    },
+    "kurs_gbp_usd.csv": {
+      "nama": "kurs_gbp_usd.csv",
+      "ukuran": 171,
+      "baris": 13,
+      "kolom": [
+        "tahun",
+        "gbp_ke_usd"
+      ],
+      "sidik": "b76db075d858"
+    },
+    "momen_penting.csv": {
+      "nama": "momen_penting.csv",
+      "ukuran": 3338,
+      "baris": 12,
+      "kolom": [
+        "tanggal",
+        "negara",
+        "judul",
+        "keterangan",
+        "jenis",
+        "sumber"
+      ],
+      "sidik": "6d20d86dbfea"
+    },
+    "uk_kontrak.csv": {
+      "nama": "uk_kontrak.csv",
+      "ukuran": 24135,
+      "baris": 30,
+      "kolom": [
+        "id",
+        "id_pengumuman",
+        "diumumkan",
+        "tanggal_award",
+        "mulai",
+        "selesai",
+        "pembeli",
+        "judul",
+        "deskripsi",
+        "pemasok",
+        "nilai_gbp",
+        "framework",
+        "cpv",
+        "kode_pos",
+        "lat",
+        "lon",
+        "wilayah",
+        "url"
+      ],
+      "sidik": "901151792244"
+    }
+  }
+}
